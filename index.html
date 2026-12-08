@@ -1,1 +1,76 @@
-1.202.50.228
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="在 Orca 中安装 newCrm 的大脑、前端、后端和测试 Agents。">
+<title>newCrm Agents · Orca 安装中心</title>
+<style>
+:root{color-scheme:dark;--bg:#090b13;--fg:#f4f3ff;--muted:#b4b7cc;--line:#25283b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 74% 8%,#1d1b3e 0,transparent 38%),var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{width:min(1120px,calc(100% - 48px));margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:74px}
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:750;letter-spacing:-.025em}
+.mark{width:38px;height:38px;flex:none;border-radius:10px;background:#f8fafc;display:grid;place-items:center}
+.mark img{display:block;width:auto;height:24px}
+.bar a{color:#e8e5ff;text-decoration:none;font-size:14px}
+.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;min-height:385px;padding:44px 0;overflow:hidden}
+.eyebrow{margin:0 0 15px;color:#c3b6ff;font:700 13px/1.2 ui-monospace,monospace;letter-spacing:.14em}
+h1{margin:0;font-size:clamp(48px,9vw,104px);letter-spacing:-.065em;line-height:1}
+h1 span{display:block;margin-top:8px;color:#bdb2ff;background:linear-gradient(100deg,#b8a7ff,#86eedf 84%);background-clip:text;-webkit-text-fill-color:transparent}
+.intro{max-width:420px;color:var(--muted);margin:26px 0 0}
+.art{position:relative;justify-self:center;width:min(100%,465px);aspect-ratio:1.4;filter:drop-shadow(0 0 25px #8272ff36);background:radial-gradient(ellipse at center,#8f6fff34,transparent 66%)}
+.ring{position:absolute;inset:10% 8%;border:1px solid #847aca7a;border-radius:50%;transform:rotate(-23deg) scaleY(.65)}
+.ring:nth-child(2){transform:rotate(24deg) scaleY(.75);border-color:#67dfd06b}
+.ring:nth-child(3){transform:rotate(80deg) scaleY(.56);border-color:#b2a4ff60}
+.core{position:absolute;inset:29% 35%;border-radius:50%;background:radial-gradient(circle at 32% 24%,#eeeaff,#a090ff 22%,#5340bf 54%,#18153b 82%);box-shadow:0 0 64px #7b60ff80,inset -8px -12px 24px #120e3a}
+.spark{position:absolute;width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 18px currentColor}
+.spark:nth-of-type(5){left:17%;top:64%;color:#9f8aff}
+.spark:nth-of-type(6){left:79%;top:63%;color:#68ead7}
+.spark:nth-of-type(7){left:73%;top:24%;color:#f9a7d8}
+.spark:nth-of-type(8){left:29%;top:22%;color:#ffc982}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 17px}
+.section-head h2{margin:0;font-size:24px;letter-spacing:-.045em}
+.section-head p{margin:0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{--accent:#baa9ff;--glow:#7864d52c;min-width:0;display:flex;flex-direction:column;padding:20px;border:1px solid var(--line);border-top:1px solid var(--accent);border-radius:16px;background:radial-gradient(ellipse at 95% 0,var(--glow),transparent 65%),#131521;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.front{--accent:#75efdb;--glow:#55b7a629}
+.back{--accent:#ffcb8c;--glow:#c8854229}
+.test{--accent:#ffaedb;--glow:#cd5e9c27}
+.role{color:var(--accent);font-size:14px;font-weight:700;margin:0 0 12px}
+.card h3{margin:0;font-size:21px;line-height:1.3;overflow-wrap:anywhere;letter-spacing:-.045em}
+.desc{color:var(--muted);margin:11px 0 22px;flex:1}
+.install{display:block;text-align:center;color:#141424;background:var(--accent);padding:10px 8px;border-radius:9px;font-weight:750;text-decoration:none;font-size:14px}
+.install:hover{filter:brightness(1.12)}
+a:focus-visible{outline:3px solid white;outline-offset:4px}
+footer{margin-top:34px;padding:19px 0 25px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.wrap{width:calc(100% - 32px)}.hero{grid-template-columns:1fr;gap:14px;padding:45px 0 12px}.art{width:min(280px,100%)}}
+@media(max-width:440px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><div class="brand"><span class="mark"><img src="data:image/png;base64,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" width="18" height="24" alt="中企 Logo"></span> newCrm</div><a href="#agents">浏览 Agents</a></div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div><p class="eyebrow">ORCA 安装中心</p><h1 id="title">newCrm<span>Agents</span></h1><p class="intro">从业务契约到前端、后端与测试。选择你的角色，在 Orca 中创建副本。</p></div>
+    <div class="art" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="core"></div><div class="spark"></div><div class="spark"></div><div class="spark"></div><div class="spark"></div></div>
+  </section>
+  <section id="agents" aria-labelledby="agents-title">
+    <div class="section-head"><h2 id="agents-title">安装 Agents</h2><p>每个 Agent 在 Orca 中单独确认创建</p></div>
+    <div class="grid">
+      <article class="card"><p class="role">业务契约</p><h3>newCrm大脑</h3><p class="desc">输出业务规则、数据字典、权限规则与 OpenAPI 契约，为开发和测试提供共同基准。</p><a class="install" href="orca://bots/share/2a3474036c9a491eb305e7bbe2537fbc" aria-label="在 Orca 中安装 newCrm大脑">在 Orca 中安装</a></article>
+      <article class="card front"><p class="role">前端开发</p><h3>newCrm前端Agent</h3><p class="desc">依据 OpenAPI 契约与原型开发页面、组件和表单，落实前端权限与交互。</p><a class="install" href="orca://bots/share/86f252953dbb4bf2a78d416be090be18" aria-label="在 Orca 中安装 newCrm前端Agent">在 Orca 中安装</a></article>
+      <article class="card back"><p class="role">后端开发</p><h3>newCrm后端Agent</h3><p class="desc">按契约设计数据表、实现 API 与业务逻辑，处理权限、事务和数据一致性。</p><a class="install" href="orca://bots/share/71fd5f04e95f4562b65de9558fe298a8" aria-label="在 Orca 中安装 newCrm后端Agent">在 Orca 中安装</a></article>
+      <article class="card test"><p class="role">质量验证</p><h3>newCrm测试Agent</h3><p class="desc">按业务规则和 OpenAPI 契约验证实现，将发现的偏差作为缺陷或疑问反馈。</p><a class="install" href="orca://bots/share/3857855168704acc893e1767fe4fa59f" aria-label="在 Orca 中安装 newCrm测试Agent">在 Orca 中安装</a></article>
+    </div>
+  </section>
+  <footer>请先安装 Orca 桌面端，再点击对应的安装按钮。</footer>
+</main>
+</body>
+</html>
