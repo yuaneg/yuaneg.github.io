@@ -481,7 +481,30 @@
       border-top: 1px solid var(--border);
       font-size: 12.5px;
       color: var(--text-muted);
+      line-height: 1.6;
     }
+
+    .stdin-options {
+      padding: 10px 14px;
+      background: rgba(34, 197, 94, 0.05);
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .stdin-options-title {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .stdin-opt-item {
+      margin-bottom: 6px;
+    }
+
+    .stdin-opt-item:last-child { margin-bottom: 0; }
 
     .empty-state {
       text-align: center;
@@ -1634,6 +1657,103 @@
       return "claude";
     }
 
+    function getStdinOptionsHTML(hookName, platform, stdinObj) {
+      const items = [];
+      if ("tool_name" in stdinObj) {
+        if (platform === "claude") {
+          items.push([
+            "tool_name 可选值（内置工具与 MCP）",
+            "• <code>Bash</code>：执行终端 Shell 命令<br/>" +
+            "• <code>Read</code>：读取本地文件 / 图片 / PDF 内容<br/>" +
+            "• <code>Write</code>：新建文件或整文件覆盖写入<br/>" +
+            "• <code>Edit</code> / <code>MultiEdit</code>：局部精确替换编辑文件<br/>" +
+            "• <code>Glob</code>：按文件名通配符查找文件<br/>" +
+            "• <code>Grep</code>：按正则搜索文件内容<br/>" +
+            "• <code>WebFetch</code> / <code>WebSearch</code>：抓取网页 / 联网搜索<br/>" +
+            "• <code>Agent</code>（旧称 <code>Task</code>）：启动子代理执行任务<br/>" +
+            "• <code>NotebookEdit</code>：编辑 Jupyter Notebook 单元格<br/>" +
+            "• <code>TodoWrite</code> / <code>AskUserQuestion</code>：更新待办 / 向用户提问<br/>" +
+            "• <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>：外部 MCP 服务器工具"
+          ]);
+        } else if (platform === "codex") {
+          items.push([
+            "tool_name 可选值（常见工具与 MCP）",
+            "• <code>Bash</code> / <code>shell</code>：执行终端 Shell 命令<br/>" +
+            "• <code>Read</code>：读取本地文件<br/>" +
+            "• <code>Write</code>：新建或覆盖写入文件<br/>" +
+            "• <code>Edit</code> / <code>apply_patch</code>：局部编辑或应用 diff 补丁<br/>" +
+            "• <code>view_image</code>：查看本地图片<br/>" +
+            "• <code>web_search</code>：联网搜索<br/>" +
+            "• <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>：外部 MCP 工具"
+          ]);
+        }
+      }
+      if ("toolCall" in stdinObj && platform === "agy") {
+        items.push([
+          "toolCall.name 可选值（小写，去掉 CORTEX_STEP_TYPE_ 前缀）",
+          "• <code>run_command</code>：执行终端 Shell 命令<br/>" +
+          "• <code>read_file</code> / <code>view_file</code>：读取文件 / 图片 / PDF<br/>" +
+          "• <code>write_file</code> / <code>write_to_file</code>：新建或覆盖写入文件<br/>" +
+          "• <code>edit_file</code> / <code>replace_file_content</code>：精确局部替换编辑<br/>" +
+          "• <code>find_by_name</code> / <code>grep_search</code>：查找文件 / 正则搜索内容<br/>" +
+          "• <code>search_web</code>：联网搜索<br/>" +
+          "• <code>browser_*</code>：内置浏览器操作工具<br/>" +
+          "• <code>invoke_subagent</code>：调用子代理"
+        ]);
+      }
+      if ("permission_mode" in stdinObj) {
+        items.push([
+          "permission_mode 可选值",
+          "<code>default</code>（默认弹窗确认）| <code>acceptEdits</code>（自动允许文件编辑）| <code>plan</code>（只读规划模式）| <code>dontAsk</code>（不弹窗，未授权即拒）| <code>bypassPermissions</code>（跳过所有权限检查）"
+        ]);
+      }
+      if ("source" in stdinObj && hookName === "SessionStart") {
+        items.push([
+          "source 可选值",
+          platform === "codex"
+            ? "<code>startup</code>（新启动）| <code>resume</code>（恢复）| <code>fork</code>（分叉会话）| <code>clear</code>（清空）| <code>compact</code>（压缩后）"
+            : "<code>startup</code>（全新启动）| <code>resume</code>（恢复会话）| <code>clear</code>（/clear 后）| <code>compact</code>（压缩后）"
+        ]);
+      }
+      if ("reason" in stdinObj && hookName === "SessionEnd") {
+        items.push([
+          "reason 可选值",
+          "<code>clear</code>（/clear）| <code>logout</code>（登出）| <code>prompt_input_exit</code> / <code>user_exit</code>（用户退出）| <code>other</code>（其他）"
+        ]);
+      }
+      if ("trigger" in stdinObj && (hookName === "PreCompact" || hookName === "PostCompact")) {
+        items.push([
+          "trigger 可选值",
+          "<code>manual</code>（用户手动执行 /compact）| <code>auto</code>（上下文超限时自动触发）"
+        ]);
+      }
+      if ("notification_type" in stdinObj) {
+        items.push([
+          "notification_type 可选值",
+          "<code>permission_prompt</code>（等待权限审批）| <code>idle_prompt</code>（空闲等待输入）| <code>auth_success</code>（认证成功）| <code>elicitation_dialog</code>（MCP 表单询问）"
+        ]);
+      }
+      if ("agent_type" in stdinObj) {
+        items.push([
+          "agent_type 常见值",
+          "<code>Explore</code>（只读代码探索）| <code>Plan</code>（架构规划）| <code>general-purpose</code>（通用子代理）| 自定义角色名（如 <code>code_reviewer</code>）"
+        ]);
+      }
+      if ("terminationReason" in stdinObj && platform === "agy") {
+        items.push([
+          "terminationReason 可选值（9 种官方枚举）",
+          "<code>NO_TOOL_CALL</code>（正常完成）| <code>MAX_INVOCATIONS</code>（达最大调用次数）| <code>MAX_FORCED_INVOCATIONS</code>（达最大强制续跑次数）| <code>MAX_TOKEN_BUDGET_EXCEEDED</code>（超 Token 预算）| <code>ERROR</code>（出错）| <code>USER_CANCELED</code>（用户取消）| <code>TERMINAL_STEP_TYPE</code>（终止步骤）| <code>TERMINAL_CUSTOM_HOOK</code>（被自定义 Hook 终止）| <code>INJECTED_RESPONSE</code>（注入响应后终止）"
+        ]);
+      }
+      if (!items.length) return "";
+      return `
+        <div class="stdin-options">
+          <div class="stdin-options-title">📋 stdin 字段可选值说明</div>
+          ${items.map(([k, v]) => `<div class="stdin-opt-item"><strong>${k}：</strong><br/>${v}</div>`).join("")}
+        </div>
+      `;
+    }
+
     function renderDetailHTML(hook) {
       const selected = getDefaultPlatform(hook);
       const data = hook.details[selected];
@@ -1684,6 +1804,7 @@
                 <button class="copy-btn" data-copy="${encodeURIComponent(stdinRaw)}">复制</button>
               </div>
               <pre>${syntaxHighlight(data.stdin)}</pre>
+              ${getStdinOptionsHTML(hook.name, selected, data.stdin)}
             </div>
 
             <div class="detail-box">
