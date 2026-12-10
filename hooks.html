@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hooks 全面对比：Claude Code vs Codex vs Antigravity</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #161f30;
+      --surface-hover: #1b263b;
+      --border: #243047;
+      --border-strong: #334363;
+      --text: #e5ecf6;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #60a5fa;
+      --accent-bg: rgba(96, 165, 250, 0.12);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.12);
+      --cyan: #22d3ee;
+      --code-bg: #090d14;
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 24px 64px;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Overview Cards */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge-claude { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3); }
+    .badge-codex { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
+    .badge-agy { background: rgba(96, 165, 250, 0.14); color: #60a5fa; border-color: rgba(96, 165, 250, 0.3); }
+
+    .meta-list {
+      list-style: none;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .meta-list li {
+      padding: 3px 0;
+      display: flex;
+      gap: 8px;
+    }
+
+    .meta-list strong {
+      color: var(--text);
+      min-width: 78px;
+      flex-shrink: 0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 12px 8px 34px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-box input:focus { border-color: var(--accent); }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-hover); color: var(--text); }
+    .btn.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-strong);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    thead th.center, td.center { text-align: center; width: 125px; }
+
+    tr.event-row {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    tr.event-row:hover { background: var(--surface-hover); }
+    tr.event-row.expanded { background: rgba(96, 165, 250, 0.07); }
+
+    tr.event-row td {
+      padding: 13px 16px;
+      vertical-align: middle;
+    }
+
+    .event-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 11px;
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    tr.event-row.expanded .chevron {
+      transform: rotate(90deg);
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .event-title {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .cat-tag {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-muted);
+      margin-left: 6px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+    }
+
+    .desc-text {
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .desc-note {
+      display: block;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Status Icons */
+    .status-yes {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 15px;
+      font-weight: 700;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Detail Row */
+    tr.detail-row {
+      display: none;
+      background: #0d1320;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    tr.detail-row.open { display: table-row; }
+
+    tr.detail-row td {
+      padding: 0;
+    }
+
+    .detail-panel {
+      padding: 20px 24px 24px 46px;
+    }
+
+    .platform-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .ptab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ptab:hover { background: var(--surface-2); color: var(--text); }
+    .ptab.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+    .ptab.disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1000px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    .detail-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .detail-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-box-header {
+      background: var(--surface-2);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .params-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .params-table th, .params-table td {
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(36, 48, 71, 0.6);
+      text-align: left;
+    }
+
+    .params-table th {
+      color: var(--text-dim);
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .params-table tr:last-child td { border-bottom: none; }
+
+    pre {
+      background: var(--code-bg);
+      padding: 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin: 0;
+    }
+
+    .json-key { color: #7dd3fc; }
+    .json-str { color: #86efac; }
+    .json-num { color: #fca5a5; }
+    .json-bool { color: #c4b5fd; }
+    .json-comment { color: #64748b; font-style: italic; }
+
+    .exit-note {
+      padding: 10px 14px;
+      background: rgba(96, 165, 250, 0.06);
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-dim);
+      display: none;
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🪝 AI Coding Agent Hooks 全面对比</h1>
+        <p class="subtitle">Claude Code vs OpenAI Codex CLI vs Google Antigravity — 事件支持矩阵、可选配置参数、stdin/stdout JSON 契约</p>
+      </div>
+      <div class="legend">
+        <span><span class="status-yes" style="width:20px;height:20px;font-size:12px;">✓</span> 支持</span>
+        <span><span class="status-no" style="width:20px;height:20px;font-size:11px;">✕</span> 不支持</span>
+        <span>💡 点击任意行展开详情</span>
+      </div>
+    </header>
+
+    <!-- Platform Overview Cards -->
+    <div class="overview-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Claude Code</div>
+          <span class="badge badge-claude">13 个核心事件</span>
+        </div>
+        <ul class="meta-list">
+          <li><strong>配置文件</strong><span><code>~/.claude/settings.json</code> / <code>.claude/settings.json</code></span></li>
+          <li><strong>Handler 类型</strong><span><code>command</code> / <code>http</code> / <code>prompt</code> / <code>agent</code></span></li>
+          <li><strong>字段命名</strong><span><code>snake_case</code> (如 <code>session_id</code>, <code>tool_name</code>)</span></li>
+          <li><strong>阻断方式</strong><span>Exit Code <code>2</code> (stderr 反馈模型) 或 stdout JSON</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Codex (OpenAI)</div>
+          <span class="badge badge-codex">14 个事件</span>
+        </div>
+        <ul class="meta-list">
+          <li><strong>配置文件</strong><span><code>~/.codex/config.toml</code> 或 <code>hooks.json</code></span></li>
+          <li><strong>Handler 类型</strong><span><code>command</code> (需通过 <code>/hooks</code> 信任审核)</span></li>
+          <li><strong>字段命名</strong><span><code>snake_case</code> (兼容 Claude Code 风格)</span></li>
+          <li><strong>阻断方式</strong><span>Exit Code <code>2</code> 或 stdout <code>hookSpecificOutput</code></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Antigravity (Google)</div>
+          <span class="badge badge-agy">6 个事件</span>
+        </div>
+        <ul class="meta-list">
+          <li><strong>配置文件</strong><span><code>.agents/hooks.json</code> / <code>~/.gemini/config/hooks.json</code></span></li>
+          <li><strong>Handler 类型</strong><span><code>command</code> (同步执行，支持 <code>enabled</code> 开关)</span></li>
+          <li><strong>字段命名</strong><span><code>camelCase</code> (严格 protojson 校验)</span></li>
+          <li><strong>阻断方式</strong><span>Exit Code <code>0</code> + stdout <code>{"decision":"deny"}</code> (默认 fail-open)</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Common Contract Reference -->
+    <details class="card" open style="margin-bottom: 18px;">
+      <summary style="cursor:pointer; font-weight:600; font-size:14px; color:var(--accent); user-select:none;">
+        📘 三家官方文档通用契约速查（公共 stdin 字段 / 通用 stdout 可选字段 / 全量 Handler 参数）
+      </summary>
+      <div class="overview-grid" style="margin-top:14px; margin-bottom:0;">
+        <div class="detail-box">
+          <div class="detail-box-header"><span>Claude Code 官方契约</span></div>
+          <div style="padding:12px 14px; font-size:12.5px; color:var(--text-muted); line-height:1.65;">
+            <p style="margin-bottom:6px;"><strong style="color:var(--text);">公共 stdin：</strong><code>session_id</code>, <code>transcript_path</code>, <code>cwd</code>, <code>permission_mode</code> (<code>default</code>|<code>acceptEdits</code>|<code>plan</code>|<code>dontAsk</code>|<code>bypassPermissions</code>), <code>hook_event_name</code></p>
+            <p style="margin-bottom:6px;"><strong style="color:var(--text);">通用 stdout 可选项：</strong><code>continue</code> (bool, 默认 <code>true</code>), <code>stopReason</code> (string), <code>suppressOutput</code> (bool, 默认 <code>false</code>), <code>systemMessage</code> (string), <code>decision</code> (<code>"block"</code>), <code>reason</code> (string), <code>hookSpecificOutput</code> (object)</p>
+            <p><strong style="color:var(--text);">全量 Handler 参数：</strong><code>type</code> (<code>command</code>|<code>http</code>|<code>prompt</code>|<code>agent</code>|<code>mcp_tool</code>), <code>command</code>, <code>args</code>, <code>url</code>, <code>headers</code>, <code>allowedEnvVars</code>, <code>prompt</code> (支持 <code>$ARGUMENTS</code>), <code>timeout</code> (秒, 默认 600), <code>async</code> (bool), <code>statusMessage</code>, <code>once</code> (bool), <code>if</code> (条件表达式)</p>
+          </div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-header"><span>Codex CLI 官方契约</span></div>
+          <div style="padding:12px 14px; font-size:12.5px; color:var(--text-muted); line-height:1.65;">
+            <p style="margin-bottom:6px;"><strong style="color:var(--text);">公共 stdin：</strong><code>session_id</code>, <code>turn_id</code>, <code>transcript_path</code>, <code>cwd</code>, <code>hook_event_name</code>, <code>model</code>, <code>permission_mode</code></p>
+            <p style="margin-bottom:6px;"><strong style="color:var(--text);">通用 stdout 可选项：</strong><code>continue</code> (bool, 设为 <code>false</code> 优先终止，但在 <code>SubagentStart</code> 不阻止启动), <code>stopReason</code> (string), <code>suppressOutput</code> (bool), <code>systemMessage</code> (string), <code>decision</code> (<code>"block"</code>), <code>reason</code> (string), <code>hookSpecificOutput</code> (object)</p>
+            <p><strong style="color:var(--text);">全量 Handler 参数：</strong><code>matcher</code> (正则), <code>type</code> (<code>command</code>|<code>mcp_tool</code>; <code>prompt</code>/<code>agent</code> 会被跳过), <code>command</code>, <code>commandWindows</code>, <code>timeout</code> (秒, 默认 600; <code>SessionEnd</code> 默认 1s/最大 3s), <code>async</code> (bool), <code>statusMessage</code>, <code>additionalContextLimit</code> (默认 ~2500 tokens, <code>0</code> 为不截断)</p>
+          </div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-header"><span>Antigravity 官方契约 (hooks.md)</span></div>
+          <div style="padding:12px 14px; font-size:12.5px; color:var(--text-muted); line-height:1.65;">
+            <p style="margin-bottom:6px;"><strong style="color:var(--text);">公共 stdin (camelCase)：</strong><code>conversationId</code>, <code>workspacePaths</code>, <code>transcriptPath</code>, <code>artifactDirectoryPath</code>, <code>modelName</code>, <code>lastUserInput</code>, <code>hookEventName</code>, <code>cwd</code></p>
+            <p style="margin-bottom:6px;"><strong style="color:var(--text);">stdout 可选字段（严格 protojson）：</strong><br/>
+              • <code>PreToolUse</code>: <code>decision</code> (<code>allow</code>|<code>deny</code>|<code>ask</code>|<code>force_ask</code>), <code>reason</code>, <code>permissionOverrides</code>, <code>overwrite</code><br/>
+              • <code>PostToolUse</code>: <code>overwriteResult</code><br/>
+              • <code>SessionStart</code>/<code>PreInvocation</code>/<code>PostInvocation</code>: <code>injectSteps</code> (<code>systemMessage</code>|<code>userMessage</code>|<code>errorMessage</code>), <code>terminationBehavior</code> (<code>""</code>|<code>terminate</code>|<code>force_continue</code>)<br/>
+              • <code>Stop</code>: <code>decision</code> (<code>continue</code>|其他), <code>reason</code></p>
+            <p><strong style="color:var(--text);">全量 Handler 参数：</strong><code>enabled</code> (顶层, 默认 <code>true</code>), <code>matcher</code> (仅工具事件), <code>type</code> (<code>command</code>), <code>command</code>, <code>timeout</code> (秒, 默认 30)；插件自动注入 <code>PLUGIN_ROOT</code> / <code>PLUGIN_DATA</code></p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- Filter Controls -->
+    <div class="controls">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="搜索 Hook 事件名或用途（如 PreToolUse、格式化、阻断、Subagent...）" />
+      </div>
+      <div class="filter-group">
+        <button class="btn active" data-filter="all">全部 (18)</button>
+        <button class="btn" data-filter="common">三家均支持 (4)</button>
+        <button class="btn" data-filter="tool">工具执行</button>
+        <button class="btn" data-filter="session">会话与轮次</button>
+        <button class="btn" data-filter="model">模型调用</button>
+        <button class="btn" data-filter="subagent">子代理与维护</button>
+        <button class="btn" id="toggleAllBtn">全部展开</button>
+      </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 260px;">Hook 事件</th>
+            <th>作用说明（干嘛的）</th>
+            <th class="center">Claude Code</th>
+            <th class="center">Codex</th>
+            <th class="center">Antigravity</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState">没有匹配的 Hook 事件</div>
+    </div>
+
+    <footer>
+      提示：点击任意表格行可展开查看各平台的可选配置参数、<code>stdin</code> 输入 JSON 示例与 <code>stdout</code> 输出 JSON 示例。
+    </footer>
+  </div>
+
+  <script>
+    const HOOKS = [
+      {
+        name: "SessionStart",
+        category: "session",
+        catLabel: "会话",
+        desc: "新会话启动或恢复（resume/clear/compact）时触发一次。用于注入初始上下文、环境变量或欢迎信息。",
+        support: { claude: true, codex: true, agy: true },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "匹配启动来源：startup | resume | clear | compact"],
+              ["type", "string (必填)", "command | http | prompt | agent"],
+              ["command", "string", "要执行的 shell 命令"],
+              ["timeout", "number (可选)", "超时时间（秒），默认 600"],
+              ["async", "boolean (可选)", "是否异步后台执行，默认 false"],
+              ["statusMessage", "string (可选)", "UI 中显示的执行状态提示"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              transcript_path: "/Users/me/.claude/projects/demo/sess_abc123.jsonl",
+              cwd: "/Users/me/workspace/demo",
+              permission_mode: "default",
+              hook_event_name: "SessionStart",
+              source: "startup"
+            },
+            stdout: {
+              systemMessage: "Workspace initialized",
+              hookSpecificOutput: {
+                hookEventName: "SessionStart",
+                additionalContext: "当前分支: main，请先运行 npm test 再提交代码。"
+              }
+            },
+            exitNote: "Exit 0：允许继续，stdout 的 additionalContext（或纯文本）会注入上下文。非 0：记录错误但不阻断会话。"
+          },
+          codex: {
+            params: [
+              ["matcher", "string (可选)", "正则匹配来源，如 startup|resume|fork|clear|compact"],
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "要执行的脚本命令"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["async", "boolean (可选)", "是否异步后台执行"],
+              ["statusMessage", "string (可选)", "CLI 中显示的执行状态提示"],
+              ["additionalContextLimit", "number (可选)", "注入上下文 Token 上限（默认 ~2500，0 为不截断）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "SessionStart",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              source: "startup"
+            },
+            stdout: {
+              systemMessage: "Codex session ready",
+              hookSpecificOutput: {
+                hookEventName: "SessionStart",
+                additionalContext: "已加载项目环境变量与 Git 状态。"
+              }
+            },
+            exitNote: "Exit 0：成功并注入 additionalContext（支持纯文本或 JSON）。需先通过 /hooks 信任该 Hook。"
+          },
+          agy: {
+            params: [
+              ["enabled", "boolean (可选)", "在顶层命名 Hook 上设置，默认 true"],
+              ["type", "string (可选)", "默认 command（目前仅支持 command）"],
+              ["command", "string (必填)", "Shell 命令（支持 ~ 展开，工作目录为 hooks.json 所在目录）"],
+              ["timeout", "int (可选)", "超时时间（秒），默认 30"],
+              ["结构说明", "扁平数组", "不使用 matcher 包装，直接写 handler 数组"]
+            ],
+            stdin: {
+              conversationId: "ec33ebf9-0cba-4100-8142-c61503f6c587",
+              workspacePaths: ["/path/to/workspace"],
+              transcriptPath: "/path/to/workspace/.gemini/antigravity/transcript.jsonl",
+              artifactDirectoryPath: "/path/to/workspace/.gemini/antigravity/artifacts",
+              modelName: "auto",
+              lastUserInput: "",
+              hookEventName: "SessionStart",
+              cwd: "/path/to/workspace"
+            },
+            stdout: {
+              injectSteps: [
+                {
+                  systemMessage: {
+                    systemMessage: "Welcome! Custom workspace environment is active."
+                  }
+                }
+              ]
+            },
+            exitNote: "严格 protojson 解析（camelCase），出现未知字段或非 0 退出码时记录日志并 fail-open。"
+          }
+        }
+      },
+      {
+        name: "SessionEnd",
+        category: "session",
+        catLabel: "会话",
+        desc: "主会话结束/关闭时触发。用于清理临时文件、上传审计日志或归档会话状态。",
+        support: { claude: true, codex: true, agy: false },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "匹配结束原因，如 clear | logout | prompt_input_exit | other"],
+              ["type", "string (必填)", "command | http"],
+              ["command", "string", "清理或日志脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              transcript_path: "/Users/me/.claude/projects/demo/sess_abc123.jsonl",
+              cwd: "/Users/me/workspace/demo",
+              hook_event_name: "SessionEnd",
+              reason: "prompt_input_exit"
+            },
+            stdout: {},
+            exitNote: "Exit 0：正常结束。SessionEnd 无法阻断会话退出。"
+          },
+          codex: {
+            params: [
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "会话结束时执行的命令"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["说明", "仅主线程", "不会在子代理（subagent）结束时触发"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "SessionEnd",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              reason: "user_exit"
+            },
+            stdout: {},
+            exitNote: "Exit 0：完成清理，不阻断退出。"
+          }
+        }
+      },
+      {
+        name: "UserPromptSubmit",
+        category: "session",
+        catLabel: "轮次",
+        desc: "用户提交 Prompt 后、模型处理前触发。用于敏感信息扫描、拦截违规输入或动态补充提示词上下文。",
+        note: "Antigravity 无此独立事件，可通过 PreInvocation 中判断 invocationNum == 0 实现同等效果。",
+        support: { claude: true, codex: true, agy: false },
+        details: {
+          claude: {
+            params: [
+              ["type", "string (必填)", "command | http | prompt | agent"],
+              ["command", "string", "检查或增强 Prompt 的脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              transcript_path: "/Users/me/.claude/projects/demo/sess_abc123.jsonl",
+              cwd: "/Users/me/workspace/demo",
+              hook_event_name: "UserPromptSubmit",
+              prompt: "帮我把生产数据库密码写进配置文件"
+            },
+            stdout: {
+              decision: "block",
+              reason: "检测到敏感操作，禁止在代码中硬编码数据库密码。"
+            },
+            exitNote: "Exit 0 + decision:'block' 或 Exit 2（stderr 提示用户）均可拦截该 Prompt；Exit 0 + additionalContext 可注入额外上下文。"
+          },
+          codex: {
+            params: [
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "Prompt 校验或注入脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["statusMessage", "string (可选)", "状态栏提示文案"],
+              ["additionalContextLimit", "number (可选)", "注入上下文 Token 上限（默认 ~2500，0 为不截断）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "UserPromptSubmit",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              prompt: "deploy to prod"
+            },
+            stdout: {
+              hookSpecificOutput: {
+                hookEventName: "UserPromptSubmit",
+                additionalContext: "注意：生产发布前必须先通过 CI 流水线。"
+              }
+            },
+            exitNote: "Exit 2 可直接阻断本次 Prompt 提交；Exit 0 可通过 additionalContext 注入指令。"
+          }
+        }
+      },
+      {
+        name: "PreToolUse",
+        category: "tool",
+        catLabel: "工具",
+        desc: "在 Agent 执行任何工具（如 Bash/run_command、编辑文件、MCP）之前触发。最核心的安全护栏，可放行、拦截、弹窗确认或改写参数。",
+        support: { claude: true, codex: true, agy: true },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "正则匹配工具名，如 Bash、Edit|Write、mcp__.*"],
+              ["type", "string (必填)", "command | http | prompt | agent | mcp_tool"],
+              ["command / args", "string / string[]", "command 类型的执行命令与可选参数数组"],
+              ["url / headers / allowedEnvVars", "http 专属 (可选)", "http 类型请求的 URL、Header 及允许注入的环境变量白名单"],
+              ["prompt", "prompt/agent 专属", "模型评估提示词（可用 $ARGUMENTS 注入 stdin JSON）"],
+              ["timeout", "number (可选)", "超时时间（秒），默认 600"],
+              ["async", "boolean (可选)", "是否异步执行，默认 false（需拦截时须为 false）"],
+              ["statusMessage", "string (可选)", "UI 中显示的执行状态提示"],
+              ["once / if", "boolean / string (可选)", "once 仅执行一次；if 条件过滤表达式"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              transcript_path: "/Users/me/.claude/projects/demo/sess_abc123.jsonl",
+              cwd: "/Users/me/workspace/demo",
+              permission_mode: "default",
+              hook_event_name: "PreToolUse",
+              tool_name: "Bash",
+              tool_input: {
+                command: "rm -rf /app/data"
+              }
+            },
+            stdout: {
+              continue: true,
+              stopReason: "",
+              suppressOutput: false,
+              systemMessage: "Security policy evaluated.",
+              hookSpecificOutput: {
+                hookEventName: "PreToolUse",
+                permissionDecision: "deny",
+                permissionDecisionReason: "安全策略拦截：禁止执行 rm -rf",
+                updatedInput: {
+                  command: "ls -la /app/data"
+                }
+              }
+            },
+            exitNote: "stdout 可选项：continue (bool)、stopReason、suppressOutput、systemMessage；hookSpecificOutput 支持 permissionDecision (allow|deny|ask)、permissionDecisionReason、updatedInput。Exit 2 直接阻断并将 stderr 反馈给模型。"
+          },
+          codex: {
+            params: [
+              ["matcher", "string (可选)", "正则匹配工具名，如 ^Bash$"],
+              ["type", "string (必填)", "command | mcp_tool（prompt/agent 会被跳过）"],
+              ["command / commandWindows", "string", "执行命令（及 Windows 专用替代命令）"],
+              ["timeout", "number (可选)", "超时时间（秒），默认 600"],
+              ["async", "boolean (可选)", "是否异步执行（需阻断时须同步）"],
+              ["statusMessage", "string (可选)", "执行时显示的提示"],
+              ["additionalContextLimit", "number (可选)", "注入上下文 Token 上限（默认 ~2500，0 不截断）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "PreToolUse",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              tool_name: "Bash",
+              tool_input: {
+                command: "rm -rf /some/path"
+              }
+            },
+            stdout: {
+              continue: true,
+              stopReason: "",
+              suppressOutput: false,
+              systemMessage: "Checked command safety.",
+              hookSpecificOutput: {
+                hookEventName: "PreToolUse",
+                permissionDecision: "deny",
+                permissionDecisionReason: "Blocked by security hook: rm -rf is not allowed."
+              }
+            },
+            exitNote: "stdout 可选项：continue (bool)、stopReason、suppressOutput、systemMessage、hookSpecificOutput (permissionDecision: allow|deny|ask, permissionDecisionReason)。Exit 2 亦可直接拦截。"
+          },
+          agy: {
+            params: [
+              ["matcher", "string (必填)", "分组包装，正则匹配工具名（如 run_command、run_command|view_file、*）"],
+              ["enabled", "boolean (可选)", "顶层开关，默认 true"],
+              ["type", "string (可选)", "默认 command"],
+              ["command", "string (必填)", "执行命令"],
+              ["timeout", "int (可选)", "超时时间（秒），默认 30"]
+            ],
+            stdin: {
+              toolCall: {
+                id: "toolu_01",
+                name: "run_command",
+                args: {
+                  CommandLine: "npm test"
+                }
+              },
+              stepIdx: 19,
+              conversationId: "ec33ebf9-0cba-4100-8142-c61503f6c587",
+              workspacePaths: ["/path/to/workspace"],
+              hookEventName: "PreToolUse",
+              cwd: "/path/to/workspace"
+            },
+            stdout: {
+              decision: "ask",
+              reason: "Requires confirmation for test execution.",
+              permissionOverrides: ["command(npm test)"],
+              overwrite: {
+                CommandLine: "npm test -- --watch=false"
+              }
+            },
+            exitNote: "decision 必填：allow | deny | ask | force_ask。overwrite 可浅合并改写工具参数。用户级 Hook 报错默认 fail-open，阻断必须 Exit 0 + decision:'deny'。"
+          }
+        }
+      },
+      {
+        name: "PostToolUse",
+        category: "tool",
+        catLabel: "工具",
+        desc: "工具执行完成后立即触发。常用于自动格式化代码（Prettier/Black）、运行 Lint、审计日志或脱敏工具结果。",
+        support: { claude: true, codex: true, agy: true },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "正则匹配工具名，如 Edit|Write"],
+              ["type", "string (必填)", "command | http | prompt | agent"],
+              ["command", "string", "后处理脚本（如 npx prettier --write）"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["async", "boolean (可选)", "支持异步后台运行"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              cwd: "/Users/me/workspace/demo",
+              hook_event_name: "PostToolUse",
+              tool_name: "Write",
+              tool_input: { file_path: "src/app.ts", content: "..." },
+              tool_response: { success: true }
+            },
+            stdout: {
+              decision: "block",
+              reason: "ESLint 检测到 2 个语法错误，请立即修复。",
+              hookSpecificOutput: {
+                hookEventName: "PostToolUse",
+                additionalContext: "已自动执行 Prettier 格式化。"
+              }
+            },
+            exitNote: "工具已执行无法撤回；返回 decision:'block' 或 additionalContext 可将反馈注入模型促使其修复。"
+          },
+          codex: {
+            params: [
+              ["matcher", "string (可选)", "正则匹配工具名"],
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "Lint/格式化/日志脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["async", "boolean (可选)", "是否异步执行"],
+              ["statusMessage", "string (可选)", "状态提示"],
+              ["additionalContextLimit", "number (可选)", "注入上下文 Token 上限（默认 ~2500，0 为不截断）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "PostToolUse",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              tool_name: "Edit",
+              tool_input: { file_path: "src/main.py" },
+              tool_response: { ok: true }
+            },
+            stdout: {
+              hookSpecificOutput: {
+                hookEventName: "PostToolUse",
+                additionalContext: "Ruff check passed with 0 warnings."
+              }
+            },
+            exitNote: "Exit 0：正常继续；可通过 additionalContext 向模型补充检查结果。"
+          },
+          agy: {
+            params: [
+              ["matcher", "string (必填)", "分组包装，正则匹配工具名（如 run_command）"],
+              ["type", "string (可选)", "默认 command"],
+              ["command", "string (必填)", "后处理命令"],
+              ["timeout", "int (可选)", "超时时间（秒），默认 30"]
+            ],
+            stdin: {
+              toolCall: {
+                id: "toolu_01",
+                name: "run_command",
+                args: { CommandLine: "npm test" }
+              },
+              stepIdx: 5,
+              error: "exit status 1",
+              conversationId: "ec33ebf9-0cba-4100-8142-c61503f6c587",
+              hookEventName: "PostToolUse",
+              cwd: "/path/to/workspace"
+            },
+            stdout: {
+              overwriteResult: "[redacted by security policy]"
+            },
+            exitNote: "返回 {} 保持原结果不变；设置 overwriteResult 可直接替换工具返回给模型的内容（多个 Hook 时最后一个生效）。"
+          }
+        }
+      },
+      {
+        name: "PostToolUseFailure",
+        category: "tool",
+        catLabel: "工具",
+        desc: "工具执行失败/报错时专门触发。用于错误告警、故障诊断日志或向模型提供修复建议。",
+        note: "Antigravity 在 PostToolUse 的 stdin 中通过 error 字段标识失败，不拆分独立事件。",
+        support: { claude: true, codex: false, agy: false },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "正则匹配工具名，如 Bash"],
+              ["type", "string (必填)", "command | http | prompt | agent"],
+              ["command", "string", "失败处理脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              cwd: "/Users/me/workspace/demo",
+              hook_event_name: "PostToolUseFailure",
+              tool_name: "Bash",
+              tool_input: { command: "pytest" },
+              error: "Command exited with status 1",
+              is_interrupt: false
+            },
+            stdout: {
+              hookSpecificOutput: {
+                hookEventName: "PostToolUseFailure",
+                additionalContext: "提示：请确认已激活 .venv 虚拟环境。"
+              }
+            },
+            exitNote: "Exit 0：将 additionalContext 附加给模型辅助排错。"
+          }
+        }
+      },
+      {
+        name: "PermissionRequest",
+        category: "tool",
+        catLabel: "工具",
+        desc: "当 Agent 需要向用户弹窗请求权限审批时触发。允许脚本自动批准、拒绝或交由默认弹窗处理。",
+        note: "Antigravity 在 PreToolUse 中通过 decision: 'allow'|'deny'|'ask'|'force_ask' 统一处理权限。",
+        support: { claude: true, codex: true, agy: false },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "正则匹配工具名，如 Bash|Write"],
+              ["type", "string (必填)", "command | http | prompt | agent"],
+              ["command", "string", "自动审批脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              cwd: "/Users/me/workspace/demo",
+              hook_event_name: "PermissionRequest",
+              tool_name: "Bash",
+              tool_input: { command: "git status" }
+            },
+            stdout: {
+              hookSpecificOutput: {
+                hookEventName: "PermissionRequest",
+                decision: {
+                  behavior: "allow"
+                }
+              }
+            },
+            exitNote: "behavior 支持 allow 或 deny（附带 message）；不输出决策则回退到默认用户弹窗。"
+          },
+          codex: {
+            params: [
+              ["matcher", "string (可选)", "正则匹配工具名"],
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "权限评估脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "PermissionRequest",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              tool_name: "Bash",
+              tool_input: { command: "npm run build" }
+            },
+            stdout: {
+              hookSpecificOutput: {
+                hookEventName: "PermissionRequest",
+                decision: "allow"
+              }
+            },
+            exitNote: "可返回 allow/deny 自动处理权限升级，否则走默认审批流程。"
+          }
+        }
+      },
+      {
+        name: "PreInvocation",
+        category: "model",
+        catLabel: "模型",
+        desc: "在每次调用大模型之前触发（一轮对话中每次工具返回后都会再次触发）。用于动态注入系统指令、门槛检查或提前终止。",
+        note: "Codex 对应事件为 PreModelRequest。",
+        support: { claude: false, codex: false, agy: true },
+        details: {
+          agy: {
+            params: [
+              ["enabled", "boolean (可选)", "顶层开关，默认 true"],
+              ["type", "string (可选)", "默认 command"],
+              ["command", "string (必填)", "Shell 命令（建议快速返回，避免拖慢每次模型调用）"],
+              ["timeout", "int (可选)", "超时时间（秒），默认 30"],
+              ["结构说明", "扁平数组", "无 matcher"]
+            ],
+            stdin: {
+              invocationNum: 0,
+              initialNumSteps: 10,
+              conversationId: "ec33ebf9-0cba-4100-8142-c61503f6c587",
+              workspacePaths: ["/path/to/workspace"],
+              lastUserInput: "Fix the failing unit test",
+              hookEventName: "PreInvocation",
+              cwd: "/path/to/workspace"
+            },
+            stdout: {
+              injectSteps: [
+                {
+                  systemMessage: {
+                    systemMessage: "Remember to check for lint errors before proposing changes."
+                  }
+                }
+              ],
+              terminationBehavior: ""
+            },
+            exitNote: "injectSteps 支持 systemMessage / userMessage / errorMessage；terminationBehavior 设为 'terminate' 可在调用模型前立即中止。"
+          }
+        }
+      },
+      {
+        name: "PostInvocation",
+        category: "model",
+        catLabel: "模型",
+        desc: "在单次模型调用及工具调用结束后触发。用于检查模型输出、注入后续步骤或强制循环继续/终止。",
+        note: "Codex 对应事件为 PostModelRequest。",
+        support: { claude: false, codex: false, agy: true },
+        details: {
+          agy: {
+            params: [
+              ["enabled", "boolean (可选)", "顶层开关，默认 true"],
+              ["type", "string (可选)", "默认 command"],
+              ["command", "string (必填)", "Shell 命令"],
+              ["timeout", "int (可选)", "超时时间（秒），默认 30"],
+              ["结构说明", "扁平数组", "无 matcher"]
+            ],
+            stdin: {
+              invocationNum: 1,
+              initialNumSteps: 12,
+              conversationId: "ec33ebf9-0cba-4100-8142-c61503f6c587",
+              workspacePaths: ["/path/to/workspace"],
+              hookEventName: "PostInvocation",
+              cwd: "/path/to/workspace"
+            },
+            stdout: {
+              injectSteps: [],
+              terminationBehavior: "force_continue"
+            },
+            exitNote: "terminationBehavior 支持 'force_continue'（强制继续循环）、'terminate'（强制结束）或 ''（默认）。"
+          }
+        }
+      },
+      {
+        name: "PreModelRequest",
+        category: "model",
+        catLabel: "模型",
+        desc: "Codex 在每次向模型发起请求尝试前触发。用于观测、统计或注入请求级上下文。",
+        note: "Antigravity 对应事件为 PreInvocation。",
+        support: { claude: false, codex: true, agy: false },
+        details: {
+          codex: {
+            params: [
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "请求前执行的脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "PreModelRequest",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              attempt: 1
+            },
+            stdout: {},
+            exitNote: "Exit 0：允许继续发起模型请求。"
+          }
+        }
+      },
+      {
+        name: "PostModelRequest",
+        category: "model",
+        catLabel: "模型",
+        desc: "Codex 在每次模型请求返回后触发。用于记录 Token 消耗、延迟监控或响应审计。",
+        note: "Antigravity 对应事件为 PostInvocation。",
+        support: { claude: false, codex: true, agy: false },
+        details: {
+          codex: {
+            params: [
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "请求后执行的脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "PostModelRequest",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              status: "completed"
+            },
+            stdout: {},
+            exitNote: "Exit 0：正常继续执行后续步骤。"
+          }
+        }
+      },
+      {
+        name: "Stop",
+        category: "session",
+        catLabel: "轮次",
+        desc: "Agent 完成当前轮次准备停止响应时触发。可用于验收测试是否通过，若未达标则阻止停止并要求 Agent 继续干活。",
+        support: { claude: true, codex: true, agy: true },
+        details: {
+          claude: {
+            params: [
+              ["type", "string (必填)", "command | http | prompt | agent"],
+              ["command", "string", "验收脚本（如检查测试是否通过）"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["statusMessage", "string (可选)", "UI 状态提示（需要阻止停止时须同步运行）"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              transcript_path: "/Users/me/.claude/projects/demo/sess_abc123.jsonl",
+              cwd: "/Users/me/workspace/demo",
+              permission_mode: "default",
+              hook_event_name: "Stop",
+              stop_hook_active: false,
+              last_assistant_message: "All changes have been applied."
+            },
+            stdout: {
+              decision: "block",
+              reason: "单元测试尚未全部通过，请先修复失败用例再结束。"
+            },
+            exitNote: "注意检查 stop_hook_active 防止死循环。Exit 0 必须输出 JSON（或 Exit 2 + stderr）；continue: false 优先终止。"
+          },
+          codex: {
+            params: [
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "轮次结束校验脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["statusMessage", "string (可选)", "状态提示（需要阻止停止时须同步运行）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "Stop",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              stop_hook_active: false,
+              last_assistant_message: "Implemented the requested feature."
+            },
+            stdout: {
+              decision: "block",
+              reason: "仍有未提交的 lint 错误，请修复后重试。"
+            },
+            exitNote: "Exit 0 必须输出 JSON（不接受纯文本），或 Exit 2 + stderr 写原因；continue: false 优先终止。"
+          },
+          agy: {
+            params: [
+              ["enabled", "boolean (可选)", "顶层开关，默认 true"],
+              ["type", "string (可选)", "默认 command"],
+              ["command", "string (必填)", "Shell 命令"],
+              ["timeout", "int (可选)", "超时时间（秒），默认 30"],
+              ["结构说明", "扁平数组", "无 matcher"]
+            ],
+            stdin: {
+              executionNum: 1,
+              terminationReason: "NO_TOOL_CALL",
+              error: "",
+              fullyIdle: true,
+              continuationActive: false,
+              conversationId: "ec33ebf9-0cba-4100-8142-c61503f6c587",
+              hookEventName: "Stop",
+              cwd: "/path/to/workspace"
+            },
+            stdout: {
+              decision: "continue",
+              reason: "后台测试仍在运行，请等待测试完成并检查结果。"
+            },
+            exitNote: "decision 设为 'continue' 会阻止停止并将 reason 注入为系统消息重新进入循环；其他值则允许停止。建议检查 continuationActive 防死循环。"
+          }
+        }
+      },
+      {
+        name: "SubagentStart",
+        category: "subagent",
+        catLabel: "子代理",
+        desc: "当主 Agent 启动一个子代理（Subagent）时触发。用于记录多代理调用链或注入子代理上下文。",
+        support: { claude: true, codex: true, agy: false },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "按子智能体类型 agent_type 匹配，如 Explore | Plan | 自定义角色名"],
+              ["type", "string (必填)", "command | http"],
+              ["command", "string", "子代理启动钩子脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["async", "boolean (可选)", "是否异步执行"],
+              ["statusMessage", "string (可选)", "UI 状态提示"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              transcript_path: "/Users/me/.claude/projects/demo/sess_abc123.jsonl",
+              cwd: "/Users/me/workspace/demo",
+              permission_mode: "default",
+              hook_event_name: "SubagentStart",
+              agent_id: "agent_01xyz",
+              agent_type: "Explore"
+            },
+            stdout: {
+              systemMessage: "Explore subagent initialized",
+              hookSpecificOutput: {
+                hookEventName: "SubagentStart",
+                additionalContext: "请优先检查 src/core/ 目录。"
+              }
+            },
+            exitNote: "Exit 0：支持纯文本或 JSON，可通过 additionalContext 为子代理注入额外提示。"
+          },
+          codex: {
+            params: [
+              ["matcher", "string (可选)", "按子智能体类型 agent_type 匹配（如 Explore、Plan、code_reviewer）"],
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "子代理启动脚本"],
+              ["additionalContextLimit", "number (可选)", "注入上下文 Token 上限（默认 ~2500，0 为不截断）"],
+              ["async", "boolean (可选)", "是否异步执行"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["statusMessage", "string (可选)", "状态提示"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "SubagentStart",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              agent_id: "sub_456",
+              agent_type: "code_reviewer"
+            },
+            stdout: {
+              systemMessage: "Reviewer subagent initialized",
+              hookSpecificOutput: {
+                hookEventName: "SubagentStart",
+                additionalContext: "Review the repository test conventions first."
+              }
+            },
+            exitNote: "支持纯文本或 JSON；注意 Codex 中 continue: false 不会阻止子智能体启动。"
+          }
+        }
+      },
+      {
+        name: "SubagentStop",
+        category: "subagent",
+        catLabel: "子代理",
+        desc: "当子代理准备结束响应时触发。可用于验收子代理交付物，不达标时要求其继续。",
+        support: { claude: true, codex: true, agy: false },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "按 agent_type 匹配"],
+              ["type", "string (必填)", "command | http | prompt | agent"],
+              ["command", "string", "子代理验收脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["statusMessage", "string (可选)", "状态提示（需要阻止停止时须同步运行）"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              transcript_path: "/Users/me/.claude/projects/demo/sess_abc123.jsonl",
+              cwd: "/Users/me/workspace/demo",
+              permission_mode: "default",
+              hook_event_name: "SubagentStop",
+              agent_id: "agent_01xyz",
+              agent_type: "code_reviewer",
+              agent_transcript_path: "/Users/me/.claude/projects/demo/agent_01xyz.jsonl",
+              stop_hook_active: false,
+              last_assistant_message: "Review complete, no issues found."
+            },
+            stdout: {
+              decision: "block",
+              reason: "子代理未输出完整的测试报告，请补充。"
+            },
+            exitNote: "Exit 0 必须输出 JSON（不接受纯文本），或 Exit 2 + stderr 写原因；continue: false 优先终止。"
+          },
+          codex: {
+            params: [
+              ["matcher", "string (可选)", "按 agent_type 匹配"],
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "子代理验收/结束处理脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"],
+              ["statusMessage", "string (可选)", "状态提示（需要阻止停止时须同步运行）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "SubagentStop",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              agent_id: "sub_456",
+              agent_type: "code_reviewer",
+              agent_transcript_path: "/workspace/.codex/sub_456.jsonl",
+              stop_hook_active: false,
+              last_assistant_message: "Review complete, no issues found."
+            },
+            stdout: {
+              decision: "block",
+              reason: "Run one more focused pass inside the subagent."
+            },
+            exitNote: "Exit 0 必须输出 JSON（不接受纯文本），或 Exit 2 + stderr 写原因；continue: false 优先终止。"
+          }
+        }
+      },
+      {
+        name: "PreCompact",
+        category: "subagent",
+        catLabel: "维护",
+        desc: "在对话上下文压缩（Compaction）之前触发。用于备份关键状态或导出重要记忆以免压缩丢失。",
+        support: { claude: true, codex: true, agy: false },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "manual（手动 /compact）| auto（自动触发）"],
+              ["type", "string (必填)", "command | http"],
+              ["command", "string", "压缩前备份脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              transcript_path: "/Users/me/.claude/projects/demo/sess_abc123.jsonl",
+              cwd: "/Users/me/workspace/demo",
+              hook_event_name: "PreCompact",
+              trigger: "auto",
+              custom_instructions: ""
+            },
+            stdout: {},
+            exitNote: "Exit 0：完成备份后继续执行上下文压缩。"
+          },
+          codex: {
+            params: [
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "压缩前保存状态脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "PreCompact",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              trigger: "auto"
+            },
+            stdout: {},
+            exitNote: "Exit 0：继续执行压缩。"
+          }
+        }
+      },
+      {
+        name: "PostCompact",
+        category: "subagent",
+        catLabel: "维护",
+        desc: "在上下文压缩完成后触发。用于向压缩后的新上下文重新注入关键约束或状态。",
+        support: { claude: false, codex: true, agy: false },
+        details: {
+          codex: {
+            params: [
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "压缩后上下文恢复脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "PostCompact",
+              model: "gpt-5-codex",
+              permission_mode: "default",
+              trigger: "auto"
+            },
+            stdout: {
+              hookSpecificOutput: {
+                hookEventName: "PostCompact",
+                additionalContext: "恢复关键上下文：当前正在重构 auth 模块，禁止修改 DB schema。"
+              }
+            },
+            exitNote: "Exit 0：通过 additionalContext 重新注入关键信息。"
+          }
+        }
+      },
+      {
+        name: "Notification",
+        category: "subagent",
+        catLabel: "维护",
+        desc: "当 Agent 发出系统通知、等待用户输入或长时间空闲时触发。常用于接入桌面通知、Slack/飞书提醒或播放提示音。",
+        support: { claude: true, codex: false, agy: false },
+        details: {
+          claude: {
+            params: [
+              ["matcher", "string (可选)", "permission_prompt | idle_prompt | auth_success | elicitation_dialog"],
+              ["type", "string (必填)", "command | http"],
+              ["command", "string", "发送桌面/IM 通知的命令"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "sess_abc123",
+              cwd: "/Users/me/workspace/demo",
+              hook_event_name: "Notification",
+              message: "Claude needs your permission to use Bash",
+              notification_type: "permission_prompt"
+            },
+            stdout: {},
+            exitNote: "Exit 0：通知已发送，不影响主流程。"
+          }
+        }
+      },
+      {
+        name: "Interrupt",
+        category: "session",
+        catLabel: "轮次",
+        desc: "用户手动中断（如按 Ctrl+C）正在执行的轮次时触发（仅主线程）。用于清理半途而废的临时资源或记录中断事件。",
+        support: { claude: false, codex: true, agy: false },
+        details: {
+          codex: {
+            params: [
+              ["type", "string (必填)", "command"],
+              ["command", "string (必填)", "中断清理脚本"],
+              ["timeout", "number (可选)", "超时时间（秒）"]
+            ],
+            stdin: {
+              session_id: "thr_123",
+              turn_id: "turn_001",
+              transcript_path: "/workspace/.codex/rollout.jsonl",
+              cwd: "/workspace",
+              hook_event_name: "Interrupt",
+              model: "gpt-5-codex",
+              permission_mode: "default"
+            },
+            stdout: {},
+            exitNote: "Exit 0：完成中断后的状态清理。"
+          }
+        }
+      }
+    ];
+
+    const PLATFORMS = [
+      { key: "claude", label: "Claude Code" },
+      { key: "codex", label: "Codex" },
+      { key: "agy", label: "Antigravity" }
+    ];
+
+    let activeFilter = "all";
+    let searchQuery = "";
+    let expandedSet = new Set();
+    let activeTabByHook = {};
+
+    function syntaxHighlight(obj) {
+      const json = JSON.stringify(obj, null, 2);
+      return json
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, (match) => {
+          let cls = "json-num";
+          if (/^"/.test(match)) {
+            cls = /:$/.test(match) ? "json-key" : "json-str";
+          } else if (/true|false/.test(match)) {
+            cls = "json-bool";
+          }
+          return `<span class="${cls}">${match}</span>`;
+        });
+    }
+
+    function getDefaultPlatform(hook) {
+      if (activeTabByHook[hook.name] && hook.support[activeTabByHook[hook.name]]) {
+        return activeTabByHook[hook.name];
+      }
+      for (const p of PLATFORMS) {
+        if (hook.support[p.key]) return p.key;
+      }
+      return "claude";
+    }
+
+    function renderDetailHTML(hook) {
+      const selected = getDefaultPlatform(hook);
+      const data = hook.details[selected];
+
+      const tabsHTML = PLATFORMS.map(p => {
+        const supported = hook.support[p.key];
+        const isActive = p.key === selected;
+        return `<button class="ptab ${isActive ? "active" : ""} ${!supported ? "disabled" : ""}"
+          data-hook="${hook.name}" data-platform="${p.key}" ${!supported ? "disabled" : ""}>
+          ${supported ? "✅" : "❌"} ${p.label}
+        </button>`;
+      }).join("");
+
+      const paramsRows = data.params.map(([k, t, d]) => `
+        <tr>
+          <td><code>${k}</code></td>
+          <td style="color:var(--text-muted); white-space:nowrap;">${t}</td>
+          <td>${d}</td>
+        </tr>
+      `).join("");
+
+      const stdinRaw = JSON.stringify(data.stdin, null, 2);
+      const stdoutRaw = JSON.stringify(data.stdout, null, 2);
+
+      return `
+        <div class="detail-panel">
+          <div class="platform-tabs">${tabsHTML}</div>
+          <div class="detail-grid">
+            <div class="detail-box full">
+              <div class="detail-box-header">
+                <span>⚙️ 可选配置参数（${PLATFORMS.find(p => p.key === selected).label}）</span>
+              </div>
+              <table class="params-table">
+                <thead>
+                  <tr>
+                    <th style="width:180px;">参数名</th>
+                    <th style="width:160px;">类型 / 必填</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody>${paramsRows}</tbody>
+              </table>
+            </div>
+
+            <div class="detail-box">
+              <div class="detail-box-header">
+                <span>📥 stdin 输入 JSON 示例</span>
+                <button class="copy-btn" data-copy="${encodeURIComponent(stdinRaw)}">复制</button>
+              </div>
+              <pre>${syntaxHighlight(data.stdin)}</pre>
+            </div>
+
+            <div class="detail-box">
+              <div class="detail-box-header">
+                <span>📤 stdout 输出 JSON 示例</span>
+                <button class="copy-btn" data-copy="${encodeURIComponent(stdoutRaw)}">复制</button>
+              </div>
+              <pre>${syntaxHighlight(data.stdout)}</pre>
+              <div class="exit-note">💡 ${data.exitNote}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function matchesFilter(hook) {
+      if (activeFilter === "common") {
+        if (!(hook.support.claude && hook.support.codex && hook.support.agy)) return false;
+      } else if (activeFilter !== "all") {
+        if (hook.category !== activeFilter) return false;
+      }
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const hay = `${hook.name} ${hook.desc} ${hook.note || ""} ${hook.catLabel}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      const emptyState = document.getElementById("emptyState");
+      const filtered = HOOKS.filter(matchesFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      tbody.innerHTML = filtered.map(hook => {
+        const isOpen = expandedSet.has(hook.name);
+        const icon = (v) => v
+          ? `<span class="status-yes" title="支持">✓</span>`
+          : `<span class="status-no" title="不支持">✕</span>`;
+
+        return `
+          <tr class="event-row ${isOpen ? "expanded" : ""}" data-hook="${hook.name}">
+            <td>
+              <div class="event-name-cell">
+                <span class="chevron">▶</span>
+                <div>
+                  <span class="event-title">${hook.name}</span>
+                  <span class="cat-tag">${hook.catLabel}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="desc-text">${hook.desc}</span>
+              ${hook.note ? `<span class="desc-note">注：${hook.note}</span>` : ""}
+            </td>
+            <td class="center">${icon(hook.support.claude)}</td>
+            <td class="center">${icon(hook.support.codex)}</td>
+            <td class="center">${icon(hook.support.agy)}</td>
+          </tr>
+          <tr class="detail-row ${isOpen ? "open" : ""}" data-detail="${hook.name}">
+            <td colspan="5">${isOpen ? renderDetailHTML(hook) : ""}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Event delegation
+    document.getElementById("tableBody").addEventListener("click", (e) => {
+      const copyBtn = e.target.closest(".copy-btn");
+      if (copyBtn) {
+        e.stopPropagation();
+        const text = decodeURIComponent(copyBtn.dataset.copy);
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = "已复制 ✓";
+          setTimeout(() => copyBtn.textContent = orig, 1200);
+        });
+        return;
+      }
+
+      const tabBtn = e.target.closest(".ptab");
+      if (tabBtn && !tabBtn.disabled) {
+        e.stopPropagation();
+        const hookName = tabBtn.dataset.hook;
+        activeTabByHook[hookName] = tabBtn.dataset.platform;
+        renderTable();
+        return;
+      }
+
+      const row = e.target.closest("tr.event-row");
+      if (row) {
+        const name = row.dataset.hook;
+        if (expandedSet.has(name)) expandedSet.delete(name);
+        else expandedSet.add(name);
+        renderTable();
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      renderTable();
+    });
+
+    document.querySelectorAll(".filter-group .btn[data-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-group .btn[data-filter]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderTable();
+      });
+    });
+
+    const toggleAllBtn = document.getElementById("toggleAllBtn");
+    toggleAllBtn.addEventListener("click", () => {
+      const filtered = HOOKS.filter(matchesFilter);
+      const allOpen = filtered.every(h => expandedSet.has(h.name));
+      if (allOpen) {
+        filtered.forEach(h => expandedSet.delete(h.name));
+        toggleAllBtn.textContent = "全部展开";
+      } else {
+        filtered.forEach(h => expandedSet.add(h.name));
+        toggleAllBtn.textContent = "全部收起";
+      }
+      renderTable();
+    });
+
+    // Default expand PreToolUse so user sees the rich detail immediately
+    expandedSet.add("PreToolUse");
+    renderTable();
+  </script>
+</body>
+</html>
