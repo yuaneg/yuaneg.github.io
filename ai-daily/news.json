@@ -1,0 +1,30 @@
+[
+  {
+    "date": "2026-12-30",
+    "source": "Axios",
+    "url": "https://www.axios.com/2026/12/30/ai-language-models-drive-car-test",
+    "title": "Gemini 4 Carbon 与 GPT-6 Astra 在封闭场地驾驶测试中获满分",
+    "summary": "Axios 报道，Google Gemini 4 Carbon 和 OpenAI GPT-6 Astra 在 DrivingBench 锥桶封闭场地测试中均获得满分，但该测试不代表公开道路驾驶安全性。"
+  },
+  {
+    "date": "2026-12-25",
+    "source": "vLLM",
+    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0",
+    "title": "vLLM v0.36.0 发布，新增 Qwen4 MoE 等多模型支持",
+    "summary": "vLLM 新版增加了对 Qwen4 MoE 的支持，覆盖 NVIDIA、AMD ROCm 和 Intel XPU 平台。新增支持的模型还包括 Molmo3 和 Cohere Transcribe 2.0。"
+  },
+  {
+    "date": "2026-12-23",
+    "source": "OpenAI",
+    "url": "https://openai.com/index/chatgpt-financial-services-updates",
+    "title": "ChatGPT 金融服务版升级至 GPT-6.3 Astra",
+    "summary": "OpenAI 发布基于 GPT-6.3 Astra 的新版 ChatGPT 金融服务，增强了金融推理、金融搜索、公司筛选工具及金融数据覆盖。"
+  },
+  {
+    "date": "2026-12-22",
+    "source": "Hugging Face",
+    "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+    "title": "LiquidAI 报告 LFM3 配合 DFlash2 在端侧最高提速 4.5 倍",
+    "summary": "Hugging Face 博客介绍 LiquidAI 的 LFM3 模型通过 DFlash2 推测解码技术，在笔记本和手机等端侧设备上实现最高 4.5 倍推理加速。"
+  }
+]
